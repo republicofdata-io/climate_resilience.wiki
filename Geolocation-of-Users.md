@@ -1,0 +1,1 @@
+We use the user's profile description and whatever geographical information that is part of it to geolocate users. We then use NLP to extract that information.
