@@ -1,44 +1,55 @@
-## Overview
+### User Geolocation Asset Documentation
 
-The User Geolocation Asset is responsible for extracting and geolocating location information from social network user profiles. This is a critical component for analyzing the geographical dimension of climate narratives.
+#### Overview
+The User Geolocation Asset is designed to extract and geolocate location information from social network user profiles. This asset plays a crucial role in analyzing the geographical context of climate narratives.
 
-## Process Workflow
-### Input Data:
-* The asset processes social network conversations and posts from upstream assets:
-   - x_conversations
-   - x_conversation_posts
-* Data is partitioned by a three-hour time window for scalability.
+#### Process Workflow
 
-### Location Extraction:
-* The author_location field of each user profile is processed using the spaCy Named Entity Recognition (NER) model (en_core_web_sm).
-* The model identifies geographic entities labeled as GPE (Geo-Political Entities) from profile descriptions.
+**Input Data**  
+- Processes social network conversations and posts from:
+  - `x_conversations`
+  - `x_conversation_posts`  
+- Data is partitioned into three-hour time windows for efficient processing and scalability.
 
-### Geocoding:
-* Extracted geographic entities are geocoded using the GeoNames API:
-   - A search query is sent to GeoNames for each location.
-   - The API returns metadata such as country, admin divisions, latitude, and longitude.
+**Location Extraction**  
+- The `author_location` field of each user profile is analyzed using the spaCy Named Entity Recognition (NER) model (`en_core_web_sm`).
+- Geographic entities labeled as GPE (Geo-Political Entities) are identified from profile descriptions.
 
-### Precision Calculation:
-* The latitude and longitude precision are calculated by measuring the number of decimal places in each coordinate.
-* Locations are ranked by their total precision score (latitude + longitude), and the most precise entry is selected for each user.
+**Geocoding**  
+- Identified geographic entities are geocoded using the GeoNames API:
+  - Each location is queried in GeoNames.
+  - Returns metadata such as country, administrative divisions, latitude, and longitude.
 
-### Deduplication:
-* Users are deduplicated based on their social_network_profile_id, retaining only the geolocation with the highest precision.
+**Fallback to ProxyCurl**  
+- If the spaCy extraction yields no precise city-level locations or only one non-city-level location, the ProxyCurl API is used to extract additional location metadata from user profiles.
 
-### Output Data:
-* The final geolocation data is returned as a DataFrame, enriched with metadata such as country, admin divisions, and coordinates.
+**Precision Calculation**  
+- The precision of latitude and longitude is determined by the number of decimal places in each coordinate.
+- Locations are ranked by their total precision score (latitude + longitude). The most precise entry is retained for each user.
 
-## Known Limitations
-Dependency on Profile Data:
-* Extracts locations solely from user-provided descriptions, which may be incomplete or missing.
+**Deduplication**  
+- Users are deduplicated based on `social_network_profile_id`, ensuring only the geolocation with the highest precision is retained.
 
-### Geocoding Accuracy:
-* Relies on the GeoNames API, which may not always return precise or valid results.
+**Output Data**  
+- Returns a DataFrame enriched with the following metadata for each user:
+  - Country
+  - Administrative divisions
+  - Coordinates (latitude and longitude)
+  - Location description and precision ranking
 
-### Rate Limiting:
-* The GeoNames API imposes rate limits that can cause delays or failures during high-volume processing.
+#### Known Limitations
 
-## Future Improvements
-* Explore alternative data sources for location extraction.
-* Enhance NLP models for better location identification.
-* Integrate fallback mechanisms for geocoding failures.
+- **Dependency on Profile Data**:  
+  Extracts locations solely from user-provided descriptions, which may be incomplete, ambiguous, or missing.
+  
+- **Geocoding Accuracy**:  
+  The GeoNames API may return imprecise or invalid results for certain queries.
+  
+- **Rate Limiting**:  
+  GeoNames API's rate limits can lead to delays or failures during high-volume processing.
+
+#### Future Improvements
+
+- Enhance the NLP model to improve location identification accuracy.
+- Integrate fallback mechanisms for geocoding failures, such as alternative geocoding services.
+- Explore supplementary data sources to improve location extraction completeness and reliability.
